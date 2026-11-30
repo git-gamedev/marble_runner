@@ -12,6 +12,11 @@ html, body {
   background: var(--bg);
   overflow: hidden;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  cursor: crosshair;
+}
+
+html:active, body:active {
+  cursor: default;
 }
 
 #stage {

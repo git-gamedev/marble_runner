@@ -142,6 +142,16 @@
       );
     },
 
+    /** Arc around (x, y). Sweeps clockwise on screen from startAngle to endAngle (radians). */
+    arc(x, y, radius, startAngle, endAngle, style) {
+      const s = Object.assign({ fill: null, stroke: config.defaultStroke }, style);
+      ctx.beginPath();
+      // anticlockwise = false: increasing angle, which is clockwise with +y down.
+      // Canvas handles wrapping past 2π and a sweep of 2π or more on its own.
+      ctx.arc(x, y, radius, startAngle, endAngle, false);
+      paint(s);
+    },
+
     /** Rectangle centered on (x, y), optionally rotated. */
     rect(x, y, width, height, angle, style) {
       ctx.save();
@@ -312,32 +322,32 @@
 
   window.Renderer = {
     // Hooks: each returns an unsubscribe function.
-    onUpdate(fn)       { updateHooks.push(fn); return () => remove(updateHooks, fn); },
-    onDraw(fn)         { drawHooks.push(fn); return () => remove(drawHooks, fn); },
-    onResize(fn)       { resizeHooks.push(fn); fn(view.width, view.height); return () => remove(resizeHooks, fn); },
-    onPointerDown(fn)  { pointerHooks.down.push(fn); return () => remove(pointerHooks.down, fn); },
-    onPointerUp(fn)    { pointerHooks.up.push(fn); return () => remove(pointerHooks.up, fn); },
-    onPointerMove(fn)  { pointerHooks.move.push(fn); return () => remove(pointerHooks.move, fn); },
-    onKeyDown(fn)      { keyHooks.down.push(fn); return () => remove(keyHooks.down, fn); },
-    onKeyUp(fn)        { keyHooks.up.push(fn); return () => remove(keyHooks.up, fn); },
+    onUpdate(fn) { updateHooks.push(fn); return () => remove(updateHooks, fn); },
+    onDraw(fn) { drawHooks.push(fn); return () => remove(drawHooks, fn); },
+    onResize(fn) { resizeHooks.push(fn); fn(view.width, view.height); return () => remove(resizeHooks, fn); },
+    onPointerDown(fn) { pointerHooks.down.push(fn); return () => remove(pointerHooks.down, fn); },
+    onPointerUp(fn) { pointerHooks.up.push(fn); return () => remove(pointerHooks.up, fn); },
+    onPointerMove(fn) { pointerHooks.move.push(fn); return () => remove(pointerHooks.move, fn); },
+    onKeyDown(fn) { keyHooks.down.push(fn); return () => remove(keyHooks.down, fn); },
+    onKeyUp(fn) { keyHooks.up.push(fn); return () => remove(keyHooks.up, fn); },
 
     // Loop control
-    pause()        { paused = true; setStatus(); },
-    resume()       { paused = false; setStatus(); },
-    togglePause()  { paused = !paused; setStatus(); },
+    pause() { paused = true; setStatus(); },
+    resume() { paused = false; setStatus(); },
+    togglePause() { paused = !paused; setStatus(); },
     /** Advance exactly one fixed step (handy while paused). */
-    step()         { stepOnce(); },
+    step() { stepOnce(); },
     setTimeScale(s) { timeScale = s; },
     setStep(seconds) { config.step = seconds; },
-    stop()         { running = false; },
-    start()        { if (!running) { running = true; lastTime = performance.now() / 1000; requestAnimationFrame(frame); } },
+    stop() { running = false; },
+    start() { if (!running) { running = true; lastTime = performance.now() / 1000; requestAnimationFrame(frame); } },
 
     // Read-only-ish state
-    get width()    { return view.width; },
-    get height()   { return view.height; },
-    get time()     { return elapsed; },
-    get steps()    { return stepCount; },
-    get paused()   { return paused; },
+    get width() { return view.width; },
+    get height() { return view.height; },
+    get time() { return elapsed; },
+    get steps() { return stepCount; },
+    get paused() { return paused; },
     config,        // tweak at runtime: Renderer.config.background = "#000"
     camera,        // { x, y, zoom }
     input,         // { x, y, down, keys }
